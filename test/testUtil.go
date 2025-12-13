@@ -16,27 +16,24 @@ func TestIDN(unit ivi.Inherent, maker string, model string) {
 
 	fmt.Println("IDN")
 
-	makerGot, err := unit.InstrumentManufacturer()
-	if err != nil {
-
-	}
+	makerGot, _ := unit.InstrumentManufacturer()
 
 	if makerGot != maker {
-		fmt.Printf("❌ Mismatch: expected %v, got %v\n", maker, makerGot)
+		fmt.Printf("  ❌ Mismatch: expected %v, got %v\n", maker, makerGot)
 	} else {
-		fmt.Printf("  ✓ OK: %v\n", makerGot)
+		fmt.Printf("  ✓ Manufacturer: %v\n", makerGot)
 	}
 
-	modelGot, err := unit.InstrumentModel()
-	if err != nil {
-
-	}
+	modelGot, _ := unit.InstrumentModel()
 
 	if modelGot != model {
-		fmt.Printf("❌ Mismatch: expected %v, got %v\n", model, modelGot)
+		fmt.Printf("  ❌ Mismatch: expected %v, got %v\n", model, modelGot)
 	} else {
-		fmt.Printf("  ✓ OK: %v\n", modelGot)
+		fmt.Printf("  ✓ Model: %v\n", modelGot)
 	}
+
+	serialGot, _ := unit.InstrumentSerialNumber()
+	fmt.Printf("  ✓ Serial#: %v\n", serialGot)
 }
 
 // Setter: receives a context and a numeric value.
@@ -54,52 +51,24 @@ func NumericAccessors[C any, T Numeric](
 ) {
 
 	fmt.Printf("%s\n", aspectLabel)
+
 	for _, v := range values {
 		err := setter(context, v)
 		if err != nil {
 			fmt.Printf("Error calling setter function")
-			return
+			continue
 		}
 		got, err := getter(context)
+		if err != nil {
+			fmt.Printf("  %s\n", err.Error())
+			continue
+		}
 
 		if got != v {
 			fmt.Printf("  ❌ Mismatch: set %v, got %v\n", v, got)
 		} else {
 			fmt.Printf("  ✓ OK: %v\n", v)
 		}
-	}
-}
 
-// Setter: receives a context and a value.
-type SetterFuncAny[C any, T any] func(context C, value T) error
-
-// Getter: receives a device and returns a value.
-type GetterFuncAny[C any, T any] func(context C) (T, error)
-
-func EnumAccessors[C any, T any](
-	context C,
-	aspectLabel string,
-	setter SetterFuncAny[C, T],
-	getter GetterFuncAny[C, T],
-	values []T,
-) {
-
-	fmt.Printf("%s\n", aspectLabel)
-	for _, v := range values {
-		fmt.Printf("  %s", v)
-		err := setter(context, v)
-		if err != nil {
-			fmt.Printf("Error calling setter function")
-			return
-		}
-		got, err := getter(context)
-
-		fmt.Printf(" -> %s\n", got)
-
-		// if got != v {
-		// 	fmt.Printf("❌ Mismatch: set %v, got %v\n", v, got)
-		// } else {
-		// 	fmt.Printf("  ✓ OK: %v\n", v)
-		// }
 	}
 }
